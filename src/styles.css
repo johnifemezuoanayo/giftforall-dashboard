@@ -1,6 +1,8 @@
 :root {
   --green: #0f5a3a;
   --green-dark: #0b4129;
+  --brand-lime: #C0ED0B;
+  --brand-lime-hover: #A7D300;
   --mint: #e6f2ea;
   --ink: #1d1b18;
   --muted: #6f6a63;
@@ -140,16 +142,18 @@ code {
   margin-bottom: 12px;
 }
 
-.brand-mark {
+.brand-wordmark {
+  display: block;
+  width: 180px;
+  height: auto;
+  flex-shrink: 1;
+}
+
+.brand-icon {
+  display: none;
   width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
+  height: 34px;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #f2c14e, #e0a526);
-  color: #0b3d28;
-  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.5);
 }
 
 .brand-text {
@@ -249,13 +253,13 @@ code {
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #f2c14e;
+  background: var(--brand-lime);
 }
 
 .nav-link:focus-visible,
 .collapse-button:focus-visible,
 .logout-button:focus-visible {
-  outline: 2px solid #f2c14e;
+  outline: 2px solid var(--brand-lime);
   outline-offset: 1px;
 }
 
@@ -275,7 +279,7 @@ code {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #f2c14e;
+  background: var(--brand-lime);
   color: #0b3d28;
   font-size: 0.72rem;
   font-weight: 700;
@@ -343,6 +347,14 @@ code {
 .sidebar-is-collapsed .profile-text,
 .sidebar-is-collapsed .nav-group-title {
   display: none;
+}
+
+.sidebar-is-collapsed .brand-wordmark {
+  display: none;
+}
+
+.sidebar-is-collapsed .brand-icon {
+  display: block;
 }
 
 .sidebar-is-collapsed .sidebar-brand {
@@ -463,9 +475,9 @@ code {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: var(--green);
-  color: var(--white);
-  border: 1px solid var(--green);
+  background: var(--brand-lime);
+  color: var(--ink);
+  border: 1px solid var(--brand-lime);
   border-radius: 999px;
   padding: 9px 18px;
   font: inherit;
@@ -476,7 +488,8 @@ code {
 }
 
 .button:hover {
-  background: var(--green-dark);
+  background: var(--brand-lime-hover);
+  border-color: var(--brand-lime-hover);
 }
 
 .button:disabled {
@@ -2384,7 +2397,7 @@ a.activity-item:hover .activity-title {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e0a526;
+  background: var(--brand-lime);
 }
 
 .product-form-layout {
@@ -4467,7 +4480,7 @@ a.activity-item:hover .activity-title {
   background: none;
   color: var(--green);
   text-decoration: underline;
-  text-decoration-color: #e0a526;
+  text-decoration-color: var(--brand-lime);
   text-decoration-thickness: 4px;
   text-underline-offset: 4px;
 }
@@ -4486,7 +4499,7 @@ a.activity-item:hover .activity-title {
   color: var(--green);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: #e0a526;
+  text-decoration-color: var(--brand-lime);
   text-decoration-thickness: 2px;
 }
 

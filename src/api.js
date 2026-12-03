@@ -1,5 +1,5 @@
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-export const SITE_URL = import.meta.env.VITE_SITE_URL || "http://localhost:3000";
+export const SITE_URL = import.meta.env.VITE_SITE_URL || "https://giftforall.growthlobby.com";
 
 const TOKEN_KEY = "dashboard-token";
 

@@ -4,7 +4,6 @@ import {
   ExternalLink,
   FileText,
   FolderTree,
-  Gift,
   LayoutDashboard,
   Link2,
   LogOut,
@@ -62,6 +61,7 @@ function readCollapsed() {
 export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const siteBaseUrl = SITE_URL.replace(/\/$/, "");
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [email, setEmail] = useState("");
   const [badges, setBadges] = useState({});
@@ -103,13 +103,20 @@ export default function Layout() {
     <div className={`layout ${collapsed ? "sidebar-is-collapsed" : ""}`}>
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="brand-mark" aria-hidden>
-            <Gift size={18} />
-          </span>
-          <span className="brand-text">
-            <strong>Gift Site</strong>
-            <span>Admin</span>
-          </span>
+          <img
+            className="brand-wordmark"
+            src={`${siteBaseUrl}/images/giftforall-logo-light.png`}
+            alt="Giftforall by Growthlobby"
+            width="1468"
+            height="456"
+          />
+          <img
+            className="brand-icon"
+            src={`${siteBaseUrl}/images/giftforall-logo-icon.png`}
+            alt="Giftforall"
+            width="362"
+            height="334"
+          />
           <button
             type="button"
             className="collapse-button"
