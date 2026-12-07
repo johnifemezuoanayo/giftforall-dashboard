@@ -380,7 +380,7 @@ export default function ProductFormPage() {
               {errors.description ? (
                 <p className="field-error">{errors.description}</p>
               ) : (
-                descriptionLength > DESCRIPTION_LIMIT && <p className="field-hint">Cards show about two lines, so shorter reads better.</p>
+                descriptionLength > DESCRIPTION_LIMIT && <p className="field-hint">Cards show up to six lines; longer descriptions are truncated.</p>
               )}
             </div>
 
@@ -393,7 +393,7 @@ export default function ProductFormPage() {
                 rows={4}
                 value={product.details}
                 onChange={(event) => update({ details: event.target.value })}
-                placeholder="Shown on gift pages and in the gift finder. Who it's for, what makes it special…"
+                placeholder="Shown as the story on the product detail page. Product cards use the short description above."
               />
             </div>
           </section>

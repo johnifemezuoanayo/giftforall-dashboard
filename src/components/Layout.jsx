@@ -27,7 +27,7 @@ const groups = [
     links: [
       { to: "/products", label: "Products", icon: Package },
       { to: "/categories", label: "Categories", icon: FolderTree },
-      { to: "/pages", label: "Gift pages", icon: FileText },
+      { to: "/pages", label: "Pages & guides", icon: FileText },
     ],
   },
   {

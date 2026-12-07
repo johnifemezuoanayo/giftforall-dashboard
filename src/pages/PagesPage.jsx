@@ -39,13 +39,13 @@ export default function PagesPage() {
     <div className="gift-pages-page">
       <div className="page-header">
         <div>
-          <h1>Gift pages</h1>
+          <h1>Pages & guides</h1>
           <p className="muted page-subtitle">
-            {pages.length} pages like /gifts/for-dad. Each one shows the products that fit its rule.
+            {pages.length} pages across the site. Create dedicated gift guides and choose the products they feature.
           </p>
         </div>
-        <Link to="/pages/new" className="button">
-          <Plus size={16} aria-hidden /> New page
+        <Link to={section === "guides" ? "/pages/new/guide" : "/pages/new"} className="button">
+          <Plus size={16} aria-hidden /> {section === "guides" ? "New guide" : "New page"}
         </Link>
       </div>
 
@@ -81,7 +81,7 @@ export default function PagesPage() {
       <div className="products-toolbar">
         <label className="search-field">
           <Search size={16} aria-hidden />
-          <span className="sr-only">Search gift pages</span>
+          <span className="sr-only">Search pages and guides</span>
           <input type="search" placeholder="Search by name, tagline or address…" value={search} onChange={(event) => setSearch(event.target.value)} />
           {search && (
             <button type="button" onClick={() => setSearch("")} aria-label="Clear search">
@@ -101,9 +101,15 @@ export default function PagesPage() {
             <FileText size={26} />
           </span>
           <h2>{search ? "No pages match" : "No pages here yet"}</h2>
-          <p className="muted">{search ? "Try another search." : "Create a page to group gifts for a person, occasion or budget."}</p>
-          <Link to="/pages/new" className="button">
-            <Plus size={16} aria-hidden /> New page
+          <p className="muted">
+            {search
+              ? "Try another search."
+              : section === "guides"
+                ? "Create a dedicated gift guide with its own story and product picks."
+                : "Create a page to group gifts for a person, occasion or budget."}
+          </p>
+          <Link to={section === "guides" ? "/pages/new/guide" : "/pages/new"} className="button">
+            <Plus size={16} aria-hidden /> {section === "guides" ? "New guide" : "New page"}
           </Link>
         </div>
       ) : (

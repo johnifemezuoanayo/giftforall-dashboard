@@ -44,6 +44,7 @@ export default function App() {
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/pages" element={<PagesPage />} />
         <Route path="/pages/new" element={<GiftPageEditorPage key="new" />} />
+        <Route path="/pages/new/guide" element={<GiftPageEditorPage key="new-guide" initialSection="guides" />} />
         <Route path="/pages/:id" element={<GiftPageEditorPage key="edit" />} />
         <Route path="/content" element={<ContentPage />} />
       </Route>

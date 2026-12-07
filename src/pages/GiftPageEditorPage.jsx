@@ -46,6 +46,8 @@ const emptyForm = {
   interests: [],
   related: [],
   guideId: "",
+  readTime: "3 min read",
+  bodyText: "",
   feature: { headline: "", highlight: "", updated: thisMonth(), image: { src: "", alt: "" } },
   introText: "",
   metaTitle: "",
@@ -73,6 +75,8 @@ function fromPage(page) {
     interests: page.interests || [],
     related: page.related || [],
     guideId: page.guideId || "",
+    readTime: page.readTime || "3 min read",
+    bodyText: (page.body || []).join("\n\n"),
     feature: {
       headline: page.feature?.headline || "",
       highlight: page.feature?.highlight || "",
@@ -87,8 +91,12 @@ function fromPage(page) {
 }
 
 function toPayload(form) {
-  const { introText, ...rest } = form;
-  return { ...rest, feature: { ...form.feature, intro: textToIntro(introText) } };
+  const { introText, bodyText, ...rest } = form;
+  return {
+    ...rest,
+    body: bodyText.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean),
+    feature: { ...form.feature, intro: textToIntro(introText) },
+  };
 }
 
 function slugify(text) {
@@ -101,10 +109,10 @@ function slugify(text) {
 
 function checkForm(form, isNew) {
   const errors = {};
-  if (!form.label.trim()) errors.label = "Give the page a short menu name, like “Dad”.";
-  if (isNew && !form.slug.trim()) errors.slug = "Pick a link name, like “for-dad”.";
+  if (!form.label.trim()) errors.label = form.section === "guides" ? "Give the guide a label." : "Give the page a short menu name, like “Dad”.";
+  if ((isNew || form.section === "guides") && !form.slug.trim()) errors.slug = "Pick a link name for this page.";
   if (!form.title.trim()) errors.title = "Give the page a title, like “gifts for dad”.";
-  if (!form.feature.headline.trim()) errors.headline = "Write a headline for the top of the page.";
+  if (form.section !== "guides" && !form.feature.headline.trim()) errors.headline = "Write a headline for the top of the page.";
   if (!form.feature.image.src) errors.image = "Add a header photo. The page can't show without one.";
   return errors;
 }
@@ -123,12 +131,13 @@ function Headline({ text, highlight }) {
   );
 }
 
-export default function GiftPageEditorPage() {
+export default function GiftPageEditorPage({ initialSection = "gifts" }) {
   const { id } = useParams();
   const isNew = !id;
   const navigate = useNavigate();
-  const [form, setForm] = useState(emptyForm);
-  const [savedSnapshot, setSavedSnapshot] = useState(JSON.stringify(emptyForm));
+  const initialForm = { ...emptyForm, section: initialSection };
+  const [form, setForm] = useState(initialForm);
+  const [savedSnapshot, setSavedSnapshot] = useState(JSON.stringify(initialForm));
   const [slugEdited, setSlugEdited] = useState(!isNew);
   const [allPages, setAllPages] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -342,7 +351,7 @@ export default function GiftPageEditorPage() {
         <h2>Couldn't open this page</h2>
         <p className="muted">{loadError}</p>
         <Link to="/pages" className="button button-light">
-          Back to gift pages
+          Back to pages & guides
         </Link>
       </div>
     );
@@ -350,6 +359,10 @@ export default function GiftPageEditorPage() {
 
   const fieldClass = (name) => (errors[name] ? "has-error" : "");
   const sectionPages = allPages.filter((page) => page.section === form.section && page.slug && page.slug !== form.slug);
+  const pageGuides = [
+    ...articles,
+    ...allPages.filter((page) => page.section === "guides").map((page) => ({ id: page.slug, title: page.title })),
+  ];
   const pickedProducts = form.rule.ids.map((slug) => products.find((product) => product.slug === slug) || { slug, name: slug, missing: true });
   const pickerMatches = products
     .filter((product) => !form.rule.ids.includes(product.slug))
@@ -365,13 +378,13 @@ export default function GiftPageEditorPage() {
         <div className="form-topbar-title">
           <nav className="breadcrumb" aria-label="Breadcrumb">
             <button type="button" className="text-button" onClick={leavePage}>
-              Gift pages
+              Pages & guides
             </button>
             <ChevronRight size={14} aria-hidden />
             <span aria-current="page">{isNew ? "New page" : "Edit"}</span>
           </nav>
           <h1>
-            {isNew ? "New gift page" : form.label || "Untitled page"}
+            {isNew ? (form.section === "guides" ? "New gift guide" : "New gift page") : form.label || "Untitled page"}
             <code className="topbar-path">{address}</code>
           </h1>
         </div>
@@ -389,7 +402,7 @@ export default function GiftPageEditorPage() {
           </button>
           <button type="submit" className="button" disabled={saving || (!isNew && !isDirty)} title="Save (Ctrl + S)">
             {saving ? <LoaderCircle size={16} className="spin" aria-hidden /> : <Check size={16} aria-hidden />}
-            {saving ? "Saving…" : isNew ? "Create page" : "Save page"}
+            {saving ? "Saving…" : isNew ? (form.section === "guides" ? "Create guide" : "Create page") : "Save page"}
           </button>
         </div>
       </header>
@@ -399,7 +412,7 @@ export default function GiftPageEditorPage() {
           <section className="card form-section">
             <div className="section-heading">
               <h2>Page basics</h2>
-              <p className="muted small">Where the page lives and what it's called in menus and headings.</p>
+              <p className="muted small">Choose where this page lives and how it appears to visitors.</p>
             </div>
 
             <div className="form-field">
@@ -414,7 +427,15 @@ export default function GiftPageEditorPage() {
                     role="radio"
                     aria-checked={form.section === section.id}
                     className={form.section === section.id ? "is-selected" : ""}
-                    onClick={() => update({ section: section.id, related: [] })}
+                    onClick={() =>
+                      update({
+                        section: section.id,
+                        related: [],
+                        ...(isNew && !slugEdited
+                          ? { slug: form.label ? slugify(section.id === "guides" ? form.label : `for ${form.label}`) : "" }
+                          : {}),
+                      })
+                    }
                   >
                     {section.label}
                   </button>
@@ -425,22 +446,26 @@ export default function GiftPageEditorPage() {
             <div className="form-row">
               <div className={`form-field ${fieldClass("label")}`}>
                 <label htmlFor="page-label" className="field-title">
-                  Menu name <span className="required">*</span>
+                  {form.section === "guides" ? "Guide label" : "Menu name"} <span className="required">*</span>
                 </label>
                 <input
                   id="page-label"
                   value={form.label}
                   onChange={(event) =>
-                    update(slugEdited ? { label: event.target.value } : { label: event.target.value, slug: slugify(`for ${event.target.value}`) })
+                    update(
+                      slugEdited
+                        ? { label: event.target.value }
+                        : { label: event.target.value, slug: slugify(form.section === "guides" ? event.target.value : `for ${event.target.value}`) },
+                    )
                   }
-                  placeholder="e.g. Dad"
+                  placeholder={form.section === "guides" ? "e.g. Gifts for Dad" : "e.g. Dad"}
                   maxLength={60}
                 />
                 {errors.label && <p className="field-error">{errors.label}</p>}
               </div>
               <div className={`form-field ${fieldClass("slug")}`}>
                 <label htmlFor="page-slug" className="field-title">
-                  Link name {isNew && <span className="required">*</span>}
+                  Link name {(isNew || form.section === "guides") && <span className="required">*</span>}
                 </label>
                 <div className="input-with-prefix">
                   <span className="input-prefix">{sectionOptions.find((item) => item.id === form.section)?.basePath}/</span>
@@ -452,7 +477,7 @@ export default function GiftPageEditorPage() {
                       update({ slug: event.target.value });
                     }}
                     onBlur={() => update({ slug: slugify(form.slug) })}
-                    placeholder={isNew ? "for-dad" : "(main page of this section)"}
+                    placeholder={form.section === "guides" ? "gifts-for-dad" : isNew ? "for-dad" : "(main page of this section)"}
                   />
                 </div>
                 {errors.slug ? <p className="field-error">{errors.slug}</p> : !isNew && <p className="field-hint">Changing it breaks old links to this page.</p>}
@@ -463,47 +488,82 @@ export default function GiftPageEditorPage() {
               <label htmlFor="page-title" className="field-title">
                 Title <span className="required">*</span>
               </label>
-              <input id="page-title" value={form.title} onChange={(event) => update({ title: event.target.value })} placeholder="e.g. gifts for dad" maxLength={80} />
+              <input
+                id="page-title"
+                value={form.title}
+                onChange={(event) => update({ title: event.target.value })}
+                placeholder={form.section === "guides" ? "e.g. The best gifts for Dad" : "e.g. gifts for dad"}
+                maxLength={80}
+              />
               {errors.title ? (
                 <p className="field-error">{errors.title}</p>
               ) : (
-                <p className="field-hint">Used in headings like “all {form.title || "gifts for dad"}” and “how we pick {form.title || "gifts for dad"}”.</p>
+                <p className="field-hint">
+                  {form.section === "guides" ? "This is the main heading on the dedicated guide page." : `Used in headings like “all ${form.title || "gifts for dad"}” and “how we pick ${form.title || "gifts for dad"}”.`}
+                </p>
               )}
             </div>
 
             <div className="form-field">
               <label htmlFor="page-tagline" className="field-title">
-                Tagline
+                {form.section === "guides" ? "Introduction" : "Tagline"}
               </label>
               <input
                 id="page-tagline"
                 value={form.tagline}
                 onChange={(event) => update({ tagline: event.target.value })}
-                placeholder="e.g. For the dad who says he doesn't need anything."
+                placeholder={form.section === "guides" ? "A short introduction shown below the guide title." : "e.g. For the dad who says he doesn't need anything."}
                 maxLength={160}
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="page-about" className="field-title">
-                How we pick these gifts
-              </label>
-              <textarea
-                id="page-about"
-                rows={3}
-                value={form.about}
-                onChange={(event) => update({ about: event.target.value })}
-                placeholder="A short paragraph near the bottom of the page."
-              />
-            </div>
+            {form.section === "guides" ? (
+              <>
+                <div className="form-field">
+                  <label htmlFor="page-read-time" className="field-title">
+                    Reading time
+                  </label>
+                  <input id="page-read-time" value={form.readTime} onChange={(event) => update({ readTime: event.target.value })} placeholder="3 min read" />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="page-body" className="field-title">
+                    Guide content <span className="optional">optional</span>
+                  </label>
+                  <textarea
+                    id="page-body"
+                    rows={6}
+                    value={form.bodyText}
+                    onChange={(event) => update({ bodyText: event.target.value })}
+                    placeholder="Write the guide here. Separate paragraphs with a blank line."
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="form-field">
+                <label htmlFor="page-about" className="field-title">
+                  How we pick these gifts
+                </label>
+                <textarea
+                  id="page-about"
+                  rows={3}
+                  value={form.about}
+                  onChange={(event) => update({ about: event.target.value })}
+                  placeholder="A short paragraph near the bottom of the page."
+                />
+              </div>
+            )}
           </section>
 
           <section className="card form-section">
             <div className="section-heading">
-              <h2>Page header</h2>
-              <p className="muted small">The big photo, headline and intro at the top of the page.</p>
+              <h2>{form.section === "guides" ? "Guide hero" : "Page header"}</h2>
+              <p className="muted small">
+                {form.section === "guides" ? "Choose the photo and introduction shown on the guide page." : "The big photo, headline and intro at the top of the page."}
+              </p>
             </div>
 
+            {form.section !== "guides" && (
+              <>
             <div className={`form-field ${fieldClass("headline")}`}>
               <label htmlFor="page-headline" className="field-title">
                 Headline <span className="required">*</span>
@@ -547,6 +607,8 @@ export default function GiftPageEditorPage() {
                 </div>
               </div>
             </div>
+              </>
+            )}
 
             <div className={fieldClass("image")}>
               <MediaInput
@@ -573,34 +635,36 @@ export default function GiftPageEditorPage() {
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="page-intro" className="field-title">
-                Intro
-              </label>
-              <textarea
-                id="page-intro"
-                rows={5}
-                value={form.introText}
-                onChange={(event) => update({ introText: event.target.value })}
-                placeholder="A friendly paragraph under the headline."
-              />
-              <p className="field-hint">
-                Add a link by writing <code>[gifts for mom](/gifts/for-mom)</code>.
-              </p>
-              {introParts.some((part) => typeof part !== "string") && (
-                <p className="intro-preview">
-                  {introParts.map((part, index) =>
-                    typeof part === "string" ? (
-                      <span key={index}>{part}</span>
-                    ) : (
-                      <a key={index} href={`${SITE_URL}${part.href}`} target="_blank" rel="noreferrer">
-                        {part.label}
-                      </a>
-                    ),
-                  )}
+            {form.section !== "guides" && (
+              <div className="form-field">
+                <label htmlFor="page-intro" className="field-title">
+                  Intro
+                </label>
+                <textarea
+                  id="page-intro"
+                  rows={5}
+                  value={form.introText}
+                  onChange={(event) => update({ introText: event.target.value })}
+                  placeholder="A friendly paragraph under the headline."
+                />
+                <p className="field-hint">
+                  Add a link by writing <code>[gifts for mom](/gifts/for-mom)</code>.
                 </p>
-              )}
-            </div>
+                {introParts.some((part) => typeof part !== "string") && (
+                  <p className="intro-preview">
+                    {introParts.map((part, index) =>
+                      typeof part === "string" ? (
+                        <span key={index}>{part}</span>
+                      ) : (
+                        <a key={index} href={`${SITE_URL}${part.href}`} target="_blank" rel="noreferrer">
+                          {part.label}
+                        </a>
+                      ),
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
           </section>
 
           <section className="card form-section">
@@ -822,7 +886,8 @@ export default function GiftPageEditorPage() {
             </label>
           </section>
 
-          <section className="card form-section">
+          {form.section !== "guides" && (
+            <section className="card form-section">
             <div className="section-heading">
               <h2>Around the page</h2>
               <p className="muted small">Interest tiles, links to other pages and the gift guide shown in the product grid.</p>
@@ -885,7 +950,7 @@ export default function GiftPageEditorPage() {
               </label>
               <select id="page-guide" value={form.guideId} onChange={(event) => update({ guideId: event.target.value })}>
                 <option value="">The first guide</option>
-                {articles.map((article) => (
+                {pageGuides.map((article) => (
                   <option key={article.id} value={article.id}>
                     {article.title}
                   </option>
@@ -916,7 +981,8 @@ export default function GiftPageEditorPage() {
                 </div>
               </div>
             </details>
-          </section>
+            </section>
+          )}
         </div>
 
         <aside className="form-side">
@@ -928,9 +994,14 @@ export default function GiftPageEditorPage() {
               <div className="page-preview-image">
                 {form.feature.image.src ? <img src={sizedImageUrl(form.feature.image.src, 640)} alt="" /> : <span className="preview-placeholder">Header photo goes here</span>}
               </div>
-              <p className="page-preview-updated">{form.feature.updated ? `Updated ${form.feature.updated}` : "Gift guide"}</p>
+              <p className="page-preview-updated">
+                {form.section === "guides" ? form.readTime || "Gift guide" : form.feature.updated ? `Updated ${form.feature.updated}` : "Gift guide"}
+              </p>
               <h3 className="page-preview-headline">
-                <Headline text={form.feature.headline || "Your headline"} highlight={form.feature.highlight} />
+                <Headline
+                  text={form.section === "guides" ? form.title || "Guide title" : form.feature.headline || "Your headline"}
+                  highlight={form.feature.highlight}
+                />
               </h3>
               {form.tagline && <p className="page-preview-tagline">{form.tagline}</p>}
             </div>

@@ -3,6 +3,7 @@ export const sectionOptions = [
   { id: "occasions", label: "Gifts by occasion", basePath: "/occasions" },
   { id: "discover", label: "Discover", basePath: "/discover" },
   { id: "unique-finds", label: "Unique finds", basePath: "/unique-finds" },
+  { id: "guides", label: "Gift guides", basePath: "/guides" },
 ];
 
 export const audienceOptions = [
