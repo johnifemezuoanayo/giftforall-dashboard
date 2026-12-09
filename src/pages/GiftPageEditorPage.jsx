@@ -20,6 +20,7 @@ import { SITE_URL, api, sizedImageUrl, thumbUrl } from "../api.js";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import Drawer from "../components/Drawer.jsx";
 import MediaInput from "../components/MediaInput.jsx";
+import RichTextEditor from "../components/RichTextEditor.jsx";
 import Switch from "../components/Switch.jsx";
 import { Toasts, useToastFromNavigation, useToasts } from "../components/Toasts.jsx";
 import { audienceOptions, introToText, pagePath, sectionOptions, textToIntro } from "../components/giftPages.js";
@@ -76,7 +77,7 @@ function fromPage(page) {
     related: page.related || [],
     guideId: page.guideId || "",
     readTime: page.readTime || "3 min read",
-    bodyText: (page.body || []).join("\n\n"),
+    bodyText: Array.isArray(page.body) ? page.body.join("\n\n") : page.body || "",
     feature: {
       headline: page.feature?.headline || "",
       highlight: page.feature?.highlight || "",
@@ -94,7 +95,7 @@ function toPayload(form) {
   const { introText, bodyText, ...rest } = form;
   return {
     ...rest,
-    body: bodyText.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean),
+    body: form.section === "guides" ? bodyText : bodyText.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean),
     feature: { ...form.feature, intro: textToIntro(introText) },
   };
 }
@@ -532,15 +533,13 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
                   <input id="page-read-time" value={form.readTime} onChange={(event) => update({ readTime: event.target.value })} placeholder="3 min read" />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="page-body" className="field-title">
-                    Guide content <span className="optional">optional</span>
-                  </label>
-                  <textarea
+                  <RichTextEditor
                     id="page-body"
-                    rows={6}
+                    ariaLabel="Guide content"
+                    label={<>Guide content <span className="optional">optional</span></>}
                     value={form.bodyText}
-                    onChange={(event) => update({ bodyText: event.target.value })}
-                    placeholder="Write the guide here. Separate paragraphs with a blank line."
+                    onChange={(bodyText) => update({ bodyText })}
+                    placeholder="Add headings, emphasis, links and lists. Pasting formatted text keeps supported styling."
                   />
                 </div>
               </>

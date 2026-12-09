@@ -2443,6 +2443,89 @@ a.activity-item:hover .activity-title {
   margin-bottom: 0;
 }
 
+.rich-text-field {
+  width: 100%;
+}
+
+.rich-text-editor {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.rich-text-tool {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rich-text-tool:hover,
+.rich-text-tool.is-active {
+  background: var(--mint);
+  color: var(--green);
+}
+
+.rich-text-tool:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.rich-text-editor .ProseMirror {
+  min-height: 150px;
+  padding: 12px;
+  outline: none;
+}
+
+.rich-text-editor .ProseMirror > * + * {
+  margin-top: 0.75em;
+}
+
+.rich-text-editor .ProseMirror h2 {
+  margin-bottom: 0;
+  font-size: 1.25rem;
+}
+
+.rich-text-editor .ProseMirror h3 {
+  margin-bottom: 0;
+  font-size: 1.1rem;
+}
+
+.rich-text-editor .ProseMirror ul,
+.rich-text-editor .ProseMirror ol {
+  padding-left: 1.5rem;
+}
+
+.rich-text-editor .ProseMirror ul {
+  list-style: disc;
+}
+
+.rich-text-editor .ProseMirror ol {
+  list-style: decimal;
+}
+
+.rich-text-editor .ProseMirror blockquote {
+  border-left: 3px solid var(--green);
+  padding-left: 12px;
+  color: var(--muted);
+}
+
 .field-title {
   display: block;
   font-weight: 600;

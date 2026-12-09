@@ -19,6 +19,7 @@ import {
 import { api, sizedImageUrl } from "../api.js";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import MediaInput from "../components/MediaInput.jsx";
+import RichTextEditor from "../components/RichTextEditor.jsx";
 import Switch from "../components/Switch.jsx";
 import { Toasts, useToastFromNavigation, useToasts } from "../components/Toasts.jsx";
 
@@ -385,14 +386,12 @@ export default function ProductFormPage() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="product-details" className="field-title">
-                Longer write-up <span className="optional">optional</span>
-              </label>
-              <textarea
+              <RichTextEditor
                 id="product-details"
-                rows={4}
+                ariaLabel="Longer product write-up"
+                label={<>Longer write-up <span className="optional">optional</span></>}
                 value={product.details}
-                onChange={(event) => update({ details: event.target.value })}
+                onChange={(details) => update({ details })}
                 placeholder="Shown as the story on the product detail page. Product cards use the short description above."
               />
             </div>
