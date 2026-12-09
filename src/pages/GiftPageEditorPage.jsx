@@ -143,6 +143,7 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [articles, setArticles] = useState([]);
+  const [isContentArticle, setIsContentArticle] = useState(false);
   const [match, setMatch] = useState(null);
   const [loading, setLoading] = useState(!isNew);
   const [loadError, setLoadError] = useState("");
@@ -183,6 +184,7 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
     api(`/pages/${id}`)
       .then((data) => {
         const loaded = fromPage(data.page);
+        setIsContentArticle(Boolean(data.page.isContentArticle));
         setForm(loaded);
         setSavedSnapshot(JSON.stringify(loaded));
       })
@@ -419,28 +421,32 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
               <span className="field-title" id="section-label">
                 Part of the site
               </span>
-              <div className="segmented wrap" role="radiogroup" aria-labelledby="section-label">
-                {sectionOptions.map((section) => (
-                  <button
-                    key={section.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={form.section === section.id}
-                    className={form.section === section.id ? "is-selected" : ""}
-                    onClick={() =>
-                      update({
-                        section: section.id,
-                        related: [],
-                        ...(isNew && !slugEdited
-                          ? { slug: form.label ? slugify(section.id === "guides" ? form.label : `for ${form.label}`) : "" }
-                          : {}),
-                      })
-                    }
-                  >
-                    {section.label}
-                  </button>
-                ))}
-              </div>
+              {isContentArticle ? (
+                <p className="field-hint">Gift guides</p>
+              ) : (
+                <div className="segmented wrap" role="radiogroup" aria-labelledby="section-label">
+                  {sectionOptions.map((section) => (
+                    <button
+                      key={section.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={form.section === section.id}
+                      className={form.section === section.id ? "is-selected" : ""}
+                      onClick={() =>
+                        update({
+                          section: section.id,
+                          related: [],
+                          ...(isNew && !slugEdited
+                            ? { slug: form.label ? slugify(section.id === "guides" ? form.label : `for ${form.label}`) : "" }
+                            : {}),
+                        })
+                      }
+                    >
+                      {section.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="form-row">

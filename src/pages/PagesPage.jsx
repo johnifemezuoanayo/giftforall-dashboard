@@ -123,7 +123,7 @@ export default function PagesPage() {
                   {!page.slug && <span className="page-card-home">Section home</span>}
                 </span>
                 <span className="page-card-body">
-                  <strong className="page-card-title">{page.label}</strong>
+                  <strong className="page-card-title">{page.section === "guides" ? page.title : page.label}</strong>
                   <code className="page-card-path">{pagePath(page)}</code>
                   <span className="page-card-tagline">{page.tagline || page.feature?.headline}</span>
                   <span className="rule-chips">

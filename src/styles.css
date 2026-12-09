@@ -403,7 +403,7 @@ code {
 }
 
 .page-container {
-  max-width: 1240px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
@@ -4627,4 +4627,12 @@ a.activity-item:hover .activity-title {
 
 .drawer-json {
   min-height: calc(100vh - 220px);
+}
+
+:where(button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"], .button, .action-button) {
+  border-radius: 12px !important;
+}
+
+img {
+  border-radius: 10px !important;
 }
