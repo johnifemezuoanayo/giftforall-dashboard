@@ -56,7 +56,7 @@ function ToolButton({ editor, label, active, onClick, children }) {
   );
 }
 
-export default function RichTextEditor({ id, label, ariaLabel, value, onChange, placeholder }) {
+export default function RichTextEditor({ id, label, ariaLabel, value, onChange, placeholder, editorRef }) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
@@ -72,6 +72,14 @@ export default function RichTextEditor({ id, label, ariaLabel, value, onChange, 
     },
     onUpdate: ({ editor: currentEditor }) => onChange(currentEditor.getHTML()),
   });
+
+  useEffect(() => {
+    if (!editorRef) return undefined;
+    editorRef.current = editor;
+    return () => {
+      if (editorRef.current === editor) editorRef.current = null;
+    };
+  }, [editor, editorRef]);
 
   useEffect(() => {
     if (!editor) return;

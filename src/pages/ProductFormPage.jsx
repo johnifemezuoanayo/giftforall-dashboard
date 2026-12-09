@@ -115,6 +115,7 @@ export default function ProductFormPage() {
   const [deleting, setDeleting] = useState(false);
   const { toasts, showToast, removeToast } = useToasts();
   const formRef = useRef(null);
+  const detailsEditorRef = useRef(null);
 
   const isDirty = snapshot(product) !== savedSnapshot;
 
@@ -201,10 +202,13 @@ export default function ProductFormPage() {
 
     setSaving(true);
     try {
-      const body = { ...product, slug: product.slug || slugify(product.name) };
+      const editor = detailsEditorRef.current;
+      const details = editor ? (editor.getText().trim() ? editor.getHTML() : "") : product.details;
+      const currentProduct = { ...product, details };
+      const body = { ...currentProduct, slug: product.slug || slugify(product.name) };
       if (isNew) {
         const data = await api("/products", { method: "POST", body });
-        setSavedSnapshot(snapshot(product));
+        setSavedSnapshot(snapshot(currentProduct));
         navigate(`/products/${data.product._id}`, { state: { toast: `"${data.product.name}" was added.` } });
       } else {
         const data = await api(`/products/${id}`, { method: "PUT", body });
@@ -392,6 +396,7 @@ export default function ProductFormPage() {
                 label={<>Longer write-up <span className="optional">optional</span></>}
                 value={product.details}
                 onChange={(details) => update({ details })}
+                editorRef={detailsEditorRef}
                 placeholder="Shown as the story on the product detail page. Product cards use the short description above."
               />
             </div>

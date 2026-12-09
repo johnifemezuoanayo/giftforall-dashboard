@@ -161,6 +161,7 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
   const { toasts, showToast, removeToast } = useToasts();
   useToastFromNavigation(showToast);
   const formRef = useRef(null);
+  const bodyEditorRef = useRef(null);
 
   const isDirty = JSON.stringify(form) !== savedSnapshot;
   const handPicked = form.rule.ids.length > 0;
@@ -246,6 +247,12 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
     return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
   }
 
+  function formWithEditorContent() {
+    const editor = bodyEditorRef.current;
+    if (form.section !== "guides" || !editor) return form;
+    return { ...form, bodyText: editor.getText().trim() ? editor.getHTML() : "" };
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setTriedToSave(true);
@@ -262,12 +269,13 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
 
     setSaving(true);
     try {
+      const currentForm = formWithEditorContent();
       if (isNew) {
-        const data = await api("/pages", { method: "POST", body: toPayload(form) });
-        setSavedSnapshot(JSON.stringify(form));
+        const data = await api("/pages", { method: "POST", body: toPayload(currentForm) });
+        setSavedSnapshot(JSON.stringify(currentForm));
         navigate(`/pages/${data.page._id}`, { state: { toast: `"${data.page.label}" page created.` } });
       } else {
-        const data = await api(`/pages/${id}`, { method: "PUT", body: toPayload(form) });
+        const data = await api(`/pages/${id}`, { method: "PUT", body: toPayload(currentForm) });
         const saved = fromPage(data.page);
         setForm(saved);
         setSavedSnapshot(JSON.stringify(saved));
@@ -316,7 +324,7 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
   }
 
   function openJson() {
-    setJsonText(JSON.stringify(toPayload(form), null, 2));
+    setJsonText(JSON.stringify(toPayload(formWithEditorContent()), null, 2));
     setJsonError("");
     setJsonOpen(true);
   }
@@ -539,6 +547,7 @@ export default function GiftPageEditorPage({ initialSection = "gifts" }) {
                     label={<>Guide content <span className="optional">optional</span></>}
                     value={form.bodyText}
                     onChange={(bodyText) => update({ bodyText })}
+                    editorRef={bodyEditorRef}
                     placeholder="Add headings, emphasis, links and lists. Pasting formatted text keeps supported styling."
                   />
                 </div>
